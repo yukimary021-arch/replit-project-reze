@@ -53,3 +53,10 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Local-only credentials and runtime state
+.env
+.env.*
+!.env.example
+/logs/*
+!/logs/.gitkeep

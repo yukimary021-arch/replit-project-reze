@@ -3,3 +3,8 @@
 
 # No need to store the pnpm store twice.
 .local
+
+# Local credentials must never enter a deployment image.
+.env
+.env.*
+!.env.example
