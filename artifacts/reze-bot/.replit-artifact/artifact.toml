@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "𝑅𝐸𝑍𝐸 BOT"
+description = "لوحة عربية محمية لإدارة اتصال بوت 𝑅𝐸𝑍𝐸 بواتساب، مع عرض QR وحالة الاتصال وإدارة الجلسة في الزمن الحقيقي."
+version = "1.0.0"
+id = "artifacts/reze-bot"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18440
+
+[services.development]
+run = "pnpm --filter @workspace/reze-bot run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/reze-bot", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/reze-bot/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18440"
+BASE_PATH = "/"

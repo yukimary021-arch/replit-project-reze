@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Protected REZE dashboard operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,116 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /dashboard/auth/login:
+    post:
+      operationId: loginDashboard
+      tags: [dashboard]
+      summary: Sign in to the REZE dashboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DashboardCredentials"
+      responses:
+        "200":
+          description: Dashboard session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSession"
+        "401":
+          description: Password was not accepted
+  /dashboard/auth/session:
+    get:
+      operationId: getDashboardSession
+      tags: [dashboard]
+      summary: Check the current dashboard session
+      responses:
+        "200":
+          description: Session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSession"
+  /dashboard/auth/logout:
+    post:
+      operationId: logoutDashboard
+      tags: [dashboard]
+      summary: End the dashboard session
+      responses:
+        "200":
+          description: Session ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+  /dashboard/bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [dashboard]
+      summary: Read the current WhatsApp bot status
+      responses:
+        "200":
+          description: Current bot status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+  /dashboard/bot/connect:
+    post:
+      operationId: connectBot
+      tags: [dashboard]
+      summary: Start or reconnect the WhatsApp session
+      responses:
+        "200":
+          description: Connection requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+  /dashboard/bot/disconnect:
+    post:
+      operationId: disconnectBot
+      tags: [dashboard]
+      summary: Disconnect WhatsApp without deleting its saved session
+      responses:
+        "200":
+          description: Disconnection requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+  /dashboard/bot/session/reset:
+    post:
+      operationId: resetBotSession
+      tags: [dashboard]
+      summary: Delete the saved WhatsApp session and request a new QR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionResetConfirmation"
+      responses:
+        "200":
+          description: Session reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+  /dashboard/bot/restart:
+    post:
+      operationId: restartBotConnection
+      tags: [dashboard]
+      summary: Recreate the WhatsApp connection and keep the saved session
+      responses:
+        "200":
+          description: Connection restart requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +145,80 @@ components:
           type: string
       required:
         - status
+    DashboardCredentials:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required: [password]
+    DashboardSession:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        csrfToken:
+          type: ["string", "null"]
+      required: [authenticated, csrfToken]
+    ActionResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
+    SessionResetConfirmation:
+      type: object
+      properties:
+        confirm:
+          type: boolean
+      required: [confirm]
+    BotStatus:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [connected, disconnected, connecting, restarting, needs_qr, error, blocked]
+        processUptimeSeconds:
+          type: integer
+          minimum: 0
+        whatsappUptimeSeconds:
+          type: integer
+          minimum: 0
+        accountName:
+          type: ["string", "null"]
+        phoneNumberMasked:
+          type: ["string", "null"]
+        qrAvailable:
+          type: boolean
+        sessionSaved:
+          type: boolean
+        lastConnectedAt:
+          type: ["string", "null"]
+          format: date-time
+        lastErrors:
+          type: array
+          items:
+            $ref: "#/components/schemas/BotError"
+      required:
+        - state
+        - processUptimeSeconds
+        - whatsappUptimeSeconds
+        - accountName
+        - phoneNumberMasked
+        - qrAvailable
+        - sessionSaved
+        - lastConnectedAt
+        - lastErrors
+    BotError:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        message:
+          type: string
+      required: [at, message]
 
